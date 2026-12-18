@@ -1,177 +1,88 @@
-# 🎮 Niaypeta Corp™ - Sistema RPG Pokémon v87
+# 🐸 Sapo Verde
 
-## ✅ VERSÃO ESTÁVEL E FUNCIONANDO!
+Jogo de festa multiplayer em tempo real: descrição facilitada, descrição
+limitada e mímica, jogado em grupos (ou sozinho) dentro de uma sala.
 
-Esta é a **v87** - última versão totalmente funcional e testada.
+Stack: React + Vite + TypeScript, Firebase (Auth anônimo + Firestore) como
+backend em tempo real, deploy estático no Netlify.
 
----
+## Rodando localmente
 
-## 🚀 DEPLOY RÁPIDO NO NETLIFY
+### 1. Criar o projeto Firebase
 
-### Método 1: Arrastar e Soltar (1 minuto!)
+1. Acesse https://console.firebase.google.com e crie um projeto novo.
+2. Em **Build → Authentication → Sign-in method**, habilite o provedor
+   **Anônimo**.
+3. Em **Build → Firestore Database**, crie o banco (modo produção).
+4. Em **Configurações do projeto → Geral → Seus apps**, crie um app da Web e
+   copie as credenciais (`apiKey`, `authDomain`, `projectId`, etc).
 
-```
-1. Extraia o ZIP
-2. Abra terminal na pasta:
-   cd niaypetacorp_v87_COMPLETO
-3. npm install && npm run build
-4. Vá: https://app.netlify.com/drop
-5. Arraste pasta dist/
-6. PRONTO! ✅
-```
+### 2. Configurar variáveis de ambiente
 
-### Método 2: GitHub + Netlify (Recomendado)
-
-```bash
-# 1. Criar repositório no GitHub
-git init
-git add .
-git commit -m "v87 stable"
-git branch -M main
-git remote add origin https://github.com/SEU_USER/niaypetacorp-v87.git
-git push -u origin main
-
-# 2. Conectar Netlify
-# - app.netlify.com
-# - Import from Git
-# - Select repository
-# - Deploy!
-```
-
----
-
-## ✨ FUNCIONALIDADES v87
-
-### Sistema de Contas
-- ✅ 1 Master + 5 Treinadores
-- ✅ Login com senha
-- ✅ Tema claro/escuro
-- ✅ Gradientes personalizados
-
-### Gerenciamento Pokémon
-- ✅ Time Principal (6 slots)
-- ✅ PC (1000 slots)
-- ✅ Transferência Time ↔ PC
-- ✅ 1151 espécies
-- ✅ Sistema XP/Level
-
-### Sistema de Naturezas
-- ✅ 35 Naturezas
-- ✅ Buff/Debuff atributos
-- ✅ Visual colorido
-- ✅ Seleção no modal
-
-### Edição Pokémon
-- ✅ Modal completo (7 seções)
-- ✅ 6 Atributos
-- ✅ Peso/Altura
-- ✅ Lealdade
-- ✅ Sexo/Shiny
-
-### Gerador Pokémon
-- ✅ Geração aleatória
-- ✅ Botão enviar para NPC
-- ✅ HTML standalone
-- ✅ Som shiny
-
----
-
-## 📦 ESTRUTURA
+Copie `.env.example` para `.env` e preencha com as credenciais do passo
+anterior:
 
 ```
-niaypetacorp_v87_COMPLETO/
-├── src/
-│   ├── App.jsx (106KB - funcional!)
-│   ├── index.css
-│   ├── main.jsx
-│   ├── naturezas.js (35 natures)
-│   ├── pokedex.js (1151 espécies)
-│   └── pokemonSpecies.js
-├── public/
-│   ├── gerador-pokemon.html
-│   ├── pokemon.js
-│   ├── shiny_pokemon.mp3
-│   └── _redirects
-├── package.json
-├── netlify.toml
-├── index.html
-├── vite.config.js
-├── tailwind.config.js
-├── postcss.config.js
-└── .gitignore
+cp .env.example .env
 ```
 
----
+### 3. Publicar as regras e índices do Firestore
 
-## 🛠️ DESENVOLVIMENTO LOCAL
+Com a [Firebase CLI](https://firebase.google.com/docs/cli) instalada e
+logada (`firebase login`):
 
-```bash
-# Instalar
+```
+firebase deploy --only firestore --project SEU_PROJECT_ID
+```
+
+Isso sobe `firestore.rules` (regras de segurança) e `firestore.indexes.json`
+(índice necessário para a consulta do Hall da Fama por sala).
+
+### 4. Instalar dependências e rodar
+
+```
 npm install
-
-# Dev mode
 npm run dev
-# Abre: http://localhost:5173
-
-# Build
-npm run build
 ```
 
----
+## Deploy no Netlify
 
-## 🔧 TECNOLOGIAS
+O repositório já tem um `netlify.toml` configurado (`npm run build`,
+publica `dist/`, com redirect de SPA). Ao conectar o repositório no
+Netlify:
 
-- React 18.2.0
-- Vite 4.3.9
-- Tailwind CSS 3.3.2
-- Lucide React 0.263.1
-- LocalStorage
+1. Configure as mesmas variáveis de ambiente do `.env` em
+   **Site settings → Environment variables**.
+2. O Netlify builda e publica automaticamente a cada push.
 
----
+## Como o jogo funciona
 
-## 📋 CHANGELOG v87
+- Login sem senha: nome + número da sala. O primeiro a entrar numa sala é o
+  host e escolhe (e ordena, por drag-and-drop) os modos de jogo.
+- Cada participante escolhe entrar num grupo, criar um grupo (com nome) ou
+  jogar sozinho.
+- Qualquer um pode iniciar o jogo quando todos tiverem escolhido grupo.
+- Cada jogador escreve 5 palavras, que vão para um saco compartilhado.
+- O jogo roda uma rodada por modo escolhido. Em cada rodada, os grupos se
+  revezam: o sistema sorteia um integrante do grupo da vez, ele clica em
+  "Sortear Palavra" e tem 1 minuto para a equipe acertar o máximo de
+  palavras (Acertei = ponto e sai do saco; Passei = volta pro saco). Quando
+  o tempo acaba, a palavra em jogo volta pro saco e a vez passa ao próximo
+  grupo. A rodada acaba quando o saco esvazia.
+- A ordem dos grupos gira a cada rodada (o último vira o primeiro).
+- Ao final da última rodada, o resultado (grupo, integrantes e pontuação
+  total das 3 rodadas) é gravado permanentemente no Hall da Fama, e os
+  dados temporários da sala (nomes, grupos, palavras) são apagados —
+  liberando o número da sala para uma futura partida.
 
-### Adicionado
-- Sistema completo de 35 naturezas
-- Modal edição Pokémon (7 seções)
-- Botão enviar do gerador para NPC
-- Visual buff/debuff naturezas
+## Estrutura
 
-### Melhorias
-- Performance otimizada
-- UI/UX aprimorada
-- LocalStorage estável
-
----
-
-## ✅ COMPATIBILIDADE
-
-- ✅ Netlify
-- ✅ Vercel  
-- ✅ GitHub Pages (com ajustes)
-- ✅ Qualquer host estático
-
----
-
-## 🎯 PRÓXIMAS VERSÕES
-
-v88 planejado:
-- Sistema Felicidade
-- Deslocamentos valores
-- Card informações
-- Barra XP arco-íris
-
----
-
-## 📄 LICENÇA
-
-Projeto pessoal - Niaypeta Corp™
-
----
-
-## 🚀 DEPLOY AGORA!
-
-**Tempo:** 1-5 minutos  
-**Resultado:** Site funcionando 100%!
-
-Desenvolvido com ❤️ para Niaypeta Corp™
+```
+src/
+  firebase/    # config + camada de acesso ao Firestore (rooms, groups, words, game)
+  lib/         # lógica pura (rotação de grupos/jogadores, sorteio)
+  contexts/    # sessão (auth anônimo + nome/sala) e tema (claro/escuro)
+  hooks/       # listeners em tempo real (useRoomData, useTurnTimer, useHallOfFame)
+  pages/       # telas (login, lobby, escrever palavras, rodada, ranking, hall da fama)
+  components/  # peças de UI reutilizáveis (seletor de modos, grupo, tema)
+```

@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Salas: qualquer usuário autenticado (anônimo) pode ler/gravar.
+    // Adequado para um joguinho casual entre amigos com o link da sala;
+    // não use esta regra para um deploy público sem controle de acesso.
+    match /rooms/{roomId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource.data.hostUid == request.resource.data.hostUid;
+      allow delete: if isSignedIn();
+
+      match /users/{userId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
+
+      match /groups/{groupId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
+
+      match /words/{wordId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
+    }
+
+    // Hall da Fama: leitura pública, criação e apagamento por qualquer usuário
+    // autenticado (o apagamento é usado pela tela de administração), edição
+    // nunca é permitida (os registros são só escritos uma vez, no fim do jogo).
+    match /hallOfFame/{entryId} {
+      allow read: if true;
+      allow create, delete: if isSignedIn();
+      allow update: if false;
+    }
+  }
+}
